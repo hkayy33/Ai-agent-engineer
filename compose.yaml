@@ -1,0 +1,15 @@
+services:
+  engineer:
+    build:
+      context: ./docker/fullstack
+      dockerfile: Dockerfile
+    image: engineer-fullstack:latest
+    container_name: engineer
+    working_dir: /workspace
+    init: true
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./workspace/projects:/workspace/projects
+      - ./workspace/screenshots:/workspace/screenshots
+    restart: unless-stopped
