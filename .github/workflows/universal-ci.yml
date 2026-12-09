@@ -1,0 +1,51 @@
+name: Universal Security Pipeline
+
+on: workflow_call
+
+permissions:
+  contents: read
+
+jobs:
+  languageIdentifier:
+    runs-on: ubuntu-latest
+
+    outputs:
+      csharp-paths: ${{ steps.Csharp.outputs.paths }}
+      angular-paths: ${{ steps.Angular.outputs.paths }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Locate C# projects
+        uses: tj-actions/glob@v22.0.2
+        id: Csharp
+        with:
+          files: |
+            **/*.csproj
+            **/*.sln
+            **/*.slnx
+
+      - name: Locate Angular projects
+        uses: tj-actions/glob@v22.0.2
+        id: Angular
+        with:
+          files: |
+            **/angular.json
+
+      - name: Glob match result check
+        if: steps.Angular.outputs.paths == '' && steps.Csharp.outputs.paths == ''
+        run: |
+          echo "No supported project detected"
+          exit 1
+
+  CodeQualityCheck:
+    needs: languageIdentifier
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: MegaLinter
+        uses: oxsecurity/megalinter@v10.2.0
