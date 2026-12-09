@@ -44,8 +44,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
+      # - name: Checkout
+      #   uses: actions/checkout@v7.0.1
 
       - name: MegaLinter C#
         uses: oxsecurity/megalinter/flavors/dotnet@v10.2.0
