@@ -1,0 +1,64 @@
+
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+COMPOSE_FILE="$PROJECT_ROOT/compose.yaml"
+LOCK_FILE="/tmp/engineer-task-runner.lock"
+CONTAINER="engineer"
+
+usage() {
+  echo "Usage: $0 <project-name> <task-prompt>" >&2
+  exit 2
+}
+
+[[ $# -ge 2 ]] || usage
+
+PROJECT_NAME="$1"
+shift
+PROMPT="$*"
+
+# Accept only a simple project directory name.
+[[ "$PROJECT_NAME" =~ ^[a-zA-Z0-9._-]+$ ]] || {
+  echo "Invalid project name." >&2
+  exit 2
+}
+
+PROJECT_DIR="$PROJECT_ROOT/workspace/projects/$PROJECT_NAME"
+
+[[ -d "$PROJECT_DIR" ]] || {
+  echo "Project directory not found: $PROJECT_DIR" >&2
+  exit 2
+}
+
+# Serialise tasks so one task cannot stop the container while another is using it.
+exec 9>"$LOCK_FILE"
+flock 9
+
+cd "$PROJECT_ROOT"
+
+WAS_RUNNING="$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null || echo false)"
+STARTED_BY_RUNNER=false
+
+if [[ "$WAS_RUNNING" != "true" ]]; then
+  echo "Starting Engineer container..."
+  docker compose -f "$COMPOSE_FILE" up -d "$CONTAINER"
+  STARTED_BY_RUNNER=true
+fi
+
+cleanup() {
+  if [[ "$STARTED_BY_RUNNER" == "true" ]]; then
+    echo "Stopping Engineer container..."
+    docker compose -f "$COMPOSE_FILE" stop "$CONTAINER" || true
+  fi
+}
+trap cleanup EXIT
+
+echo "Running Codex task in project: $PROJECT_NAME"
+
+docker exec -i \
+  -w "/workspace/projects/$PROJECT_NAME" \
+  "$CONTAINER" \
+  codex exec --sandbox danger-full-access - < <(printf '%s' "$PROMPT")
+
+echo "Codex task finished."
