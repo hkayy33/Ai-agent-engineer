@@ -39,7 +39,7 @@ jobs:
           echo "No supported project detected"
           exit 1
 
-  CodeQualityCheck:
+  AngularCodeQualityCheck:
     needs: languageIdentifier
     runs-on: ubuntu-latest
 
@@ -47,8 +47,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: MegaLinter C#
-        uses: oxsecurity/megalinter/flavors/dotnet@v10.2.0
-
       - name: MegaLinter Angular
         uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
+        
+  CsharpCodeQualityCheck:
+    needs: languageIdentifier
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: MegaLinter C#
+        uses: oxsecurity/megalinter/flavors/dotnet@v10.2.0
