@@ -50,5 +50,5 @@ jobs:
       - name: MegaLinter C#
         uses: oxsecurity/megalinter/flavors/dotnet@v10.2.0
 
-      # - name: MegaLinter Angular
-      #   uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
+      - name: MegaLinter Angular
+        uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
