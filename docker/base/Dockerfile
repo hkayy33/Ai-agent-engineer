@@ -21,12 +21,14 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource.sh \
 WORKDIR /workspace
 
 # Create a non-root user
-RUN useradd --create-home --shell /bin/bash engineer \
-    && chown engineer:engineer /workspace
+# Create a non-root user matching the host workspace ownership
+RUN groupadd --gid 1000 engineer \
+    && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash engineer \
+    && chown -R engineer:engineer /workspace
 
 USER engineer
 
-CMD ["codex"]
+CMD ["sleep","infinity"]
 
 
 
