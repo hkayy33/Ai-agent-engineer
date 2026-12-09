@@ -46,9 +46,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-
       - name: MegaLinter Angular
+        if: needs.languageIdentifier.outputs.angular-paths != ''
         uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
+        env:
+          ENABLE_LINTERS: TYPESCRIPT_ES,JSON_JSONLINT
+          APPLY_FIXES: none
+          VALIDATE_ALL_CODEBASE: "true"
+          FLAVOR_SUGGESTIONS: "false"
         
   CsharpCodeQualityCheck:
     needs: languageIdentifier
@@ -58,4 +63,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
       - name: MegaLinter C#
+        if: needs.languageIdentifier.outputs.csharp-paths != ''
         uses: oxsecurity/megalinter/flavors/dotnet@v10.2.0
+        env:
+          ENABLE_LINTERS: CSHARP_DOTNET_FORMAT,CSHARP_ROSLYNATOR
+          CSHARP_DOTNET_FORMAT_DISABLE_ERRORS: "false"
+          APPLY_FIXES: none
+          VALIDATE_ALL_CODEBASE: "true"
+          FLAVOR_SUGGESTIONS: "false"
