@@ -47,5 +47,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: MegaLinter
-        uses: oxsecurity/megalinter@v10.2.0
+      - name: MegaLinter C#
+        uses: oxsecurity/megalinter/flavors/dotnet@v10.2.0
+
+      - name: MegaLinter Angular
+        uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
